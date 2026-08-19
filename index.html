@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SomnaAI - Advanced Clinical Sleep & Disorder Predictor</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-globes">
+        <div class="globe globe-1"></div>
+        <div class="globe globe-2"></div>
+        <div class="globe globe-3"></div>
+    </div>
+
+    <!-- Header Navigation -->
+    <header class="navbar">
+        <div class="logo">
+            <i class="fa-solid fa-moon logo-icon"></i>
+            <span class="logo-text">Somna<span class="highlight">AI</span></span>
+            <span class="badge ml-badge">24-Feature Clinical ML</span>
+        </div>
+        <nav class="nav-links">
+            <a href="#predictor" class="nav-link active"><i class="fa-solid fa-wand-magic-sparkles"></i> Predictor</a>
+            <a href="#analytics" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Clinical Analytics</a>
+            <a href="#api-debug" class="nav-link"><i class="fa-solid fa-network-wired"></i> API Telemetry</a>
+        </nav>
+        <div class="api-status" id="apiStatusBadge">
+            <span class="status-dot pinging"></span>
+            <span class="status-text">Connecting to Flask API...</span>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Hero Section -->
+        <section class="hero-banner">
+            <div class="hero-content">
+                <h1 class="hero-title">Clinical Sleep Intelligence & OSA Risk Engine</h1>
+                <p class="hero-subtitle">
+                    Advanced Random Forest ML platform evaluating 24 clinical, anthropometric (STOP-BANG), behavioral, and circadian biomarkers to predict sleep architecture & sleep apnea risk.
+                </p>
+                <div class="hero-stats">
+                    <div class="stat-pill"><i class="fa-solid fa-notes-medical"></i> <span>STOP-BANG</span> Airway Screening</div>
+                    <div class="stat-pill"><i class="fa-solid fa-heart-pulse"></i> <span>HRV & Autonomic</span> Stress Markers</div>
+                    <div class="stat-pill"><i class="fa-solid fa-sliders"></i> <span>24 Clinical</span> Features</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Predictor Main Grid -->
+        <section id="predictor" class="predictor-section">
+            <div class="grid-layout">
+                
+                <!-- Input Controls Panel -->
+                <div class="card glass-card form-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-sliders"></i> Clinical & Behavioral Inputs</h2>
+                        <p>Configure physiological, anthropometric, and sleep hygiene parameters</p>
+                    </div>
+
+                    <!-- Category Tab Controls -->
+                    <div class="form-tabs">
+                        <button type="button" class="tab-btn active" onclick="switchTab('tab1', this)">
+                            <i class="fa-solid fa-stethoscope"></i> Clinical & Airway (STOP-BANG)
+                        </button>
+                        <button type="button" class="tab-btn" onclick="switchTab('tab2', this)">
+                            <i class="fa-solid fa-mug-hot"></i> Behavioral & Sleep Hygiene
+                        </button>
+                        <button type="button" class="tab-btn" onclick="switchTab('tab3', this)">
+                            <i class="fa-solid fa-clock-rotate-left"></i> Circadian & Environment
+                        </button>
+                    </div>
+
+                    <form id="predictionForm" onsubmit="event.preventDefault(); submitPrediction();">
+                        
+                        <!-- TAB 1: Clinical & STOP-BANG Screening -->
+                        <div id="tab1" class="tab-content active">
+                            
+                            <div class="form-group-section">
+                                <h3><i class="fa-solid fa-user"></i> Demographics & Body Metrics</h3>
+                                <div class="input-row cols-3">
+                                    <div class="input-field">
+                                        <label for="gender">Gender</label>
+                                        <select id="gender" required onchange="adjustNeckDefault()">
+                                            <option value="Male" selected>Male</option>
+                                            <option value="Female">Female</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-field">
+                                        <label for="age">Age: <span id="val_age">35</span> yrs</label>
+                                        <input type="range" id="age" min="18" max="75" value="35" oninput="updateLabel('age', this.value)">
+                                    </div>
+                                    <div class="input-field">
+                                        <label for="bmi_category">BMI Category</label>
+                                        <select id="bmi_category" required>
+                                            <option value="Normal" selected>Normal</option>
+                                            <option value="Overweight">Overweight</option>
+                                            <option value="Obese">Obese</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group-section">
+                                <h3><i class="fa-solid fa-lungs"></i> Airway & STOP-BANG Biomarkers</h3>
+                                <div class="input-row cols-2">
+                                    <div class="input-field">
+                                        <label for="neck_circumference">Neck Circumference: <span id="val_neck_circumference" class="highlight-val">39.0</span> cm</label>
+                                        <input type="range" id="neck_circumference" min="28.0" max="52.0" step="0.5" value="39.0" oninput="updateNeckLabel(this.value)">
+                                        <span class="field-hint">Key STOP-BANG predictor (>40 cm females, >43 cm males elevates OSA risk)</span>
+                                    </div>
+                                    <div class="input-field">
+                                        <label for="snoring_frequency">Snoring Frequency</label>
+                                        <select id="snoring_frequency" required>
+                                            <option value="Never" selected>Never</option>
+                                            <option value="Occasionally">Occasionally</option>
+                                            <option value="Frequently">Frequently</option>
+                                            <option value="Always">Always</option>
+                                        </select>
+                                        <span class="field-hint">Primary subjective marker for sleep apnea</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group-section">
+                                <h3><i class="fa-solid fa-heart-pulse"></i> Cardiovascular & Autonomic Resilience</h3>
+                                <div class="input-row cols-3">
+                                    <div class="input-field">
+                                        <label for="systolic_bp">Systolic BP (mmHg)</label>
+                                        <input type="number" id="systolic_bp" min="85" max="190" value="120" required>
+                                    </div>
+                                    <div class="input-field">
+                                        <label for="diastolic_bp">Diastolic BP (mmHg)</label>
+                                        <input type="number" id="diastolic_bp" min="55" max="120" value="80" required>
+                                    </div>
+                                    <div class="input-field">
+                                        <label for="hypertension_diagnosis">Hypertension</label>
+                                        <select id="hypertension_diagnosis" required>
+                                            <option value="No" selected>No</option>
+                                            <option value="Yes">Yes (Diagnosed)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="input-row cols-2">
+                                    <div class="input-field">
+                                        <label for="heart_rate">Resting HR: <span id="val_heart_rate">70</span> bpm</label>
+                                        <input type="range" id="heart_rate" min="45" max="115" value="70" oninput="updateLabel('heart_rate', this.value)">
+                                    </div>
+                                    <div class="input-field">
+                                        <label for="hrv">Heart Rate Variability (HRV): <span id="val_hrv" class="highlight-val">58.0</span> ms</label>
+                                        <input type="range" id="hrv" min="15.0" max="110.0" step="1.0" value="58.0" oninput="updateHrvLabel(this.value)">
+                                        <span class="field-hint">Higher HRV indicates autonomic resilience & low physiological stress</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- TAB 2: Behavioral & Sleep Hygiene -->
+                        <div id="tab2" class="tab-content">
+                            
+                            <div class="form-group-section">
+                                <h3><i class="fa-solid fa-bed"></i> Sleep Duration & Stress</h3>
+                                <div class="input-row cols-2">
+                                    <div class="input-field">
+                                        <label for="sleep_duration">Sleep Duration: <span id="val_sleep_duration">7.5</span> hrs</label>
+                                        <input type="range" id="sleep_duration" min="3.5" max="10.5" step="0.1" value="7.5" oninput="updateLabel('sleep_duration', this.value)">
+                                    </div>
+                                    <div class="input-field">
+                                        <label for="stress_level">Self-Reported Stress (1-10): <span id="val_stress_level" class="stress-badge stress-mid">5</span></label>
+                                        <input type="range" id="stress_level" min="1" max="10" value="5" oninput="updateStressLabel(this.value)">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group-section">
+                                <h3><i class="fa-solid fa-mug-hot"></i> Stimulants & Digital Hygiene</h3>
+                                <div class="input-row cols-2">
+                                    <div class="input-field">
+                                        <label for="caffeine_intake">Caffeine Intake: <span id="val_caffeine_intake">1</span> cups/day</label>
+                                        <input type="range" id="caffeine_intake" min="0" max="6" step="1" value="1" oninput="updateLabel('caffeine_intake', this.value)">
+                                        <span class="field-hint">Blocks adenosine receptors; delays deep sleep</span>
+                                    </div>
+                                    <div class="input-field">
+                                        <label for="screen_time">Screen Time Before Bed: <span id="val_screen_time">1.0</span> hrs</label>
+                                        <input type="range" id="screen_time" min="0.0" max="5.0" step="0.5" value="1.0" oninput="updateLabel('screen_time', this.value)">
+                                        <span class="field-hint">Blue light suppresses melatonin synthesis</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group-section">
+                                <h3><i class="fa-solid fa-person-running"></i> Activity & Substances</h3>
+                                <div class="input-row cols-2">
+                                    <div class="input-field">
+                                        <label for="physical_activity">Physical Activity: <span id="val_physical_activity">60</span> mins/day</label>
+                                        <input type="range" id="physical_activity" min="0" max="150" step="5" value="60" oninput="updateLabel('physical_activity', this.value)">
+                                    </div>
+                                    <div class="input-field">
+                                        <label for="daily_steps">Daily Steps: <span id="val_daily_steps">8,500</span></label>
+                                        <input type="range" id="daily_steps" min="1000" max="18000" step="500" value="8500" oninput="updateLabel('daily_steps', Number(this.value).toLocaleString())">
+                                    </div>
+                                </div>
+                                <div class="input-row cols-2">
+                                    <div class="input-field">
+                                        <label for="alcohol_consumption">Alcohol Consumption</label>
+                                        <select id="alcohol_consumption" required>
+                                            <option value="None" selected>None</option>
+                                            <option value="Occasional">Occasional</option>
+                                            <option value="Regular">Regular</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-field">
+                                        <label for="smoking_status">Smoking Status</label>
+                                        <select id="smoking_status" required>
+                                            <option value="Never" selected>Never</option>
+                                            <option value="Former">Former</option>
+                                            <option value="Current">Current</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- TAB 3: Circadian & Environment -->
+                        <div id="tab3" class="tab-content">
+                            
+                            <div class="form-group-section">
+                                <h3><i class="fa-solid fa-briefcase"></i> Work & Circadian Rhythms</h3>
+                                <div class="input-row cols-2">
+                                    <div class="input-field">
+                                        <label for="occupation">Occupation</label>
+                                        <select id="occupation" required>
+                                            <option value="Software Engineer" selected>Software Engineer</option>
+                                            <option value="Doctor">Doctor</option>
+                                            <option value="Nurse">Nurse</option>
+                                            <option value="Teacher">Teacher</option>
+                                            <option value="Engineer">Engineer</option>
+                                            <option value="Accountant">Accountant</option>
+                                            <option value="Salesperson">Salesperson</option>
+                                            <option value="Lawyer">Lawyer</option>
+                                            <option value="Manager">Manager</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-field">
+                                        <label for="work_shift">Work Shift Type</label>
+                                        <select id="work_shift" required>
+                                            <option value="Day Shift" selected>Day Shift</option>
+                                            <option value="Night Shift">Night Shift</option>
+                                            <option value="Rotating">Rotating Shifts</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group-section">
+                                <h3><i class="fa-solid fa-house-chimney-window"></i> Environment & Genetics</h3>
+                                <div class="input-row cols-2">
+                                    <div class="input-field">
+                                        <label for="sleep_environment">Sleep Environment Quality</label>
+                                        <select id="sleep_environment" required>
+                                            <option value="Optimal" selected>Optimal (Quiet, Dark, Cool)</option>
+                                            <option value="Moderate">Moderate</option>
+                                            <option value="Poor">Poor (Noisy / Bright)</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-field">
+                                        <label for="family_history">Family History of Sleep Disorders</label>
+                                        <select id="family_history" required>
+                                            <option value="No" selected>No</option>
+                                            <option value="Yes">Yes</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="input-row cols-2">
+                                    <div class="input-field">
+                                        <label for="daytime_naps">Daytime Naps</label>
+                                        <select id="daytime_naps" required>
+                                            <option value="None" selected>None</option>
+                                            <option value="<30 mins"><30 mins (Power Nap)</option>
+                                            <option value=">30 mins">>30 mins</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-field">
+                                        <label for="caregiver_status">Caregiver / Parental Status</label>
+                                        <select id="caregiver_status" required>
+                                            <option value="No" selected>No</option>
+                                            <option value="Yes">Yes (Interrupted Sleep)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <button type="submit" id="btnPredict" class="btn btn-primary btn-block">
+                            <i class="fa-solid fa-bolt"></i> Run 24-Feature Clinical Inference
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Prediction Results Dashboard -->
+                <div class="card glass-card results-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-chart-line"></i> Predictive Assessment</h2>
+                        <p>Inferences from 24-Feature Random Forest Pipelines</p>
+                    </div>
+
+                    <div id="resultsContent" class="results-wrapper">
+                        <!-- Quality Gauge Card -->
+                        <div class="quality-gauge-box">
+                            <div class="gauge-circle" id="gaugeCircle">
+                                <div class="gauge-inner">
+                                    <span class="gauge-value" id="resQualityScore">8.1</span>
+                                    <span class="gauge-label">out of 10</span>
+                                </div>
+                            </div>
+                            <div class="gauge-info">
+                                <h3>Predicted Sleep Quality</h3>
+                                <p id="resQualityDescription" class="quality-text">Optimal Sleep Architecture</p>
+                            </div>
+                        </div>
+
+                        <!-- Sleep Disorder Card -->
+                        <div class="disorder-card" id="resDisorderBox">
+                            <div class="disorder-header">
+                                <span class="disorder-title">Sleep Disorder Risk</span>
+                                <span class="disorder-badge badge-none" id="resDisorderBadge"><i class="fa-solid fa-check-circle"></i> Low Risk (None)</span>
+                            </div>
+                            
+                            <div class="probability-bars" id="probContainer">
+                                <div class="prob-item">
+                                    <div class="prob-label"><span>None</span><span id="probNoneVal">90%</span></div>
+                                    <div class="prob-track"><div class="prob-fill fill-green" id="probNoneBar" style="width: 90%;"></div></div>
+                                </div>
+                                <div class="prob-item">
+                                    <div class="prob-label"><span>Insomnia</span><span id="probInsomniaVal">6%</span></div>
+                                    <div class="prob-track"><div class="prob-fill fill-amber" id="probInsomniaBar" style="width: 6%;"></div></div>
+                                </div>
+                                <div class="prob-item">
+                                    <div class="prob-label"><span>Sleep Apnea</span><span id="probApneaVal">4%</span></div>
+                                    <div class="prob-track"><div class="prob-fill fill-red" id="probApneaBar" style="width: 4%;"></div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recommendations Section -->
+                        <div class="recommendations-box">
+                            <h3><i class="fa-solid fa-user-doctor"></i> Targeted Clinical & Hygiene Insights</h3>
+                            <div id="recommendationsList" class="recommendations-list">
+                                <!-- Populated dynamically by app.js -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Analytics & Visualization Section -->
+        <section id="analytics" class="analytics-section">
+            <div class="section-title">
+                <h2><i class="fa-solid fa-chart-pie"></i> Clinical Biomarker Analytics</h2>
+                <p>Exploratory analytics on STOP-BANG neck measurements, HRV stress, and caffeine disruption</p>
+            </div>
+
+            <div class="grid-layout cols-2">
+                <div class="card glass-card chart-card">
+                    <h3><i class="fa-solid fa-lungs"></i> Neck Circumference vs Sleep Apnea Risk</h3>
+                    <div class="chart-container">
+                        <canvas id="chartNeckApnea"></canvas>
+                    </div>
+                </div>
+                <div class="card glass-card chart-card">
+                    <h3><i class="fa-solid fa-mug-hot"></i> Caffeine & Screen Time Disruption</h3>
+                    <div class="chart-container">
+                        <canvas id="chartCaffeineScreen"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- API Telemetry Section -->
+        <section id="api-debug" class="telemetry-section">
+            <div class="card glass-card telemetry-card">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-code"></i> 24-Feature API Telemetry</h2>
+                    <p>Live REST payload inspector for /api/predict</p>
+                </div>
+                <div class="telemetry-body">
+                    <div class="telemetry-box">
+                        <span class="telemetry-label">24-Feature REST Request JSON</span>
+                        <pre id="apiReqPayload" class="code-block">Waiting for request...</pre>
+                    </div>
+                    <div class="telemetry-box">
+                        <span class="telemetry-label">Flask API Response JSON</span>
+                        <pre id="apiResPayload" class="code-block">Waiting for response...</pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>SomnaAI 24-Feature Clinical ML System &bull; STOP-BANG & Autonomic Biomarkers &bull; Interconnected Flask Backend</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
